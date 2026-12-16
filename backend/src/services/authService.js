@@ -2,7 +2,7 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { findUserByEmail, createUser } from '../models/userModel.js';
 import customError from '../utils/customError.js';
-import logger from '../utils/logger.js';
+import logger from '../config/logger.js';
 
 export const registerUser = async ({ name, email, password }) => {
   try {
