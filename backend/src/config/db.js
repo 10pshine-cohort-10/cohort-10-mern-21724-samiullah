@@ -2,7 +2,7 @@ import mysql from 'mysql2/promise';
 
 let pool;
 
-function getPool() {
+export function getPool() {
   if (!pool) {
     pool = mysql.createPool({
       host: process.env.DB_HOST || '127.0.0.1',
