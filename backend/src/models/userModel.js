@@ -1,39 +1,35 @@
-import {getPool} from "../config/db.js";
-import logger from "../config/logger.js";
+import { getPool } from '../config/db.js';
+import customError from '../utils/customError.js';
 
 export const findUserByEmail = async (email) => {
-  const query =
-    "SELECT id, name, email, password_hash FROM users WHERE email=?";
   try {
-    const [rows] = await getPool().execute(query, [email]);
-    logger.info("User by Email fetched sucessfully");
+    const sql = 'SELECT id, name, email, password_hash FROM users WHERE email = ?';
+    const [rows] = await getPool().execute(sql, [email]);
     return rows[0] ?? null;
   } catch (err) {
-    logger.error(`FAILED TO FETCH USER BY EMAIL: ${err.message}`);
     throw err;
   }
 };
 
 export const findUserById = async (id) => {
-  const query = "SELECT id , name, email, created_at FROM users WHERE id=?";
   try {
-    const [rows] = await getPool().execute(query, [id]);
-    logger.info("User by Id fetched successfully");
+    const sql = 'SELECT id, name, email, created_at FROM users WHERE id = ?';
+    const [rows] = await getPool().execute(sql, [id]);
     return rows[0] ?? null;
   } catch (err) {
-    logger.error(`FAILED TO FETCH USER BY ID: ${err.message}`);
     throw err;
   }
 };
 
 export const createUser = async ({ name, email, passwordHash }) => {
-  const query = "INSERT INTO users(name, email, password_hash)VALUES(?,?,?)";
   try {
-    const [result] = await getPool().execute(query, [name, email, passwordHash]);
-    logger.info("User created successfully");
+    const sql = 'INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)';
+    const [result] = await getPool().execute(sql, [name, email, passwordHash]);
     return result.insertId;
   } catch (err) {
-    logger.error(`FAILED TO CREATE USER: ${err.message}`);
+    if (err.code === 'ER_DUP_ENTRY') {
+      throw new customError('Email already exists', 409);
+    }
     throw err;
   }
 };

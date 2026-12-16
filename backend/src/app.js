@@ -25,6 +25,10 @@ try {
   process.exit(1);
 }
 
+if (!process.env.JWT_SECRET?.trim()) {
+  throw new Error('JWT_SECRET is missing or blank');
+}
+
 app.use(express.json());
 
 app.get("/", (req, res) => {
