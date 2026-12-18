@@ -7,6 +7,7 @@ import { testDbConnection } from "./config/db.js";
 import logger from "./config/logger.js";
 import authRoutes from "./routes/authRoutes.js";
 import pinoHttp from "pino-http";
+import noteRoutes from './routes/noteRoutes.js';
 
 const app = express();
 
@@ -37,6 +38,7 @@ app.get("/", (req, res) => {
 
 
 app.use("/api/auth", authRoutes);
+app.use('/api/notes', noteRoutes);
 
 app.use((req, res, next) => {
   const err = new customError(
