@@ -1,14 +1,24 @@
 import {
-    createNote as createNoteRecord,
+  createNote as createNoteRecord,
   findNoteById,
   findNotesByUserId,
   updateNoteById,
-  deleteNoteById,} from '../models/noteModel.js';
+  deleteNoteById,
+} from '../models/noteModel.js';
 import customError from '../utils/customError.js';
 import logger from '../config/logger.js';
 
 
-
+function validateNoteInput(title, content) {
+  if (
+    typeof title !== 'string' ||
+    title.trim().length === 0 ||
+    typeof content !== 'string' ||
+    content.trim().length === 0
+  ) {
+    throw new customError('Title and content are required', 400);
+  }
+}
 
 async function getOwnedNote(noteId, userId, action) {
   const note = await findNoteById(noteId);
@@ -29,6 +39,9 @@ async function getOwnedNote(noteId, userId, action) {
 
 export const createNote = async (userId, title, content) => {
   try {
+   
+    validateNoteInput(title, content);
+
     const noteId = await createNoteRecord({ userId, title, content });
 
     logger.info({ noteId, userId }, 'Note created successfully');
@@ -57,11 +70,21 @@ export const getNoteById = async (noteId, userId) => {
 
 export const updateNote = async (noteId, userId, title, content) => {
   try {
+   
+    validateNoteInput(title, content);
+
     await getOwnedNote(noteId, userId, 'update');
-    await updateNoteById({noteId, userId, title, content});
+    await updateNoteById({ noteId, userId, title, content });
+
+    
+    const updatedNote = await findNoteById(noteId);
+    if (!updatedNote) {
+      throw new customError('Note not found', 404);
+    }
+
     logger.info({ noteId, userId }, 'Note updated successfully');
 
-    return await findNoteById(noteId);
+    return updatedNote;
   } catch (err) {
     throw err;
   }
