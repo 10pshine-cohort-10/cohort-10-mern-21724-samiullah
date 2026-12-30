@@ -9,7 +9,9 @@ export const registerUser = async ({ name, email, password }) => {
     if (!name || !email || !password) {
       throw new customError('All fields are required', 400);
     }
-
+    if (typeof password !== 'string') {
+      throw new customError('Password must be a string', 400);
+    }
     if (Buffer.byteLength(password, 'utf8') > 72) {
       throw new customError('Password must not exceed 72 bytes', 400);
     }
@@ -34,6 +36,10 @@ export const loginUser = async ({ email, password }) => {
   try {
     if (!email || !password) {
       throw new customError('Email and password are required', 400);
+    }
+
+    if (typeof password !== 'string') {
+      throw new customError('Password must be a string', 400);
     }
 
     if (Buffer.byteLength(password, 'utf8') > 72) {
